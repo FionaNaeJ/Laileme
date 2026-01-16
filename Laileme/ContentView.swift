@@ -13,7 +13,7 @@ struct ContentView: View {
     // 开发模式：设为 true 可以跳过登录直接预览界面
     let devMode = true
     // 预览哪个界面：signIn, circleEntry, home
-    let devPreview = "home"
+    let devPreview = "circleEntry"
 
     var body: some View {
         Group {
@@ -23,7 +23,7 @@ struct ContentView: View {
                 case "signIn":
                     SignInView()
                 case "circleEntry":
-                    CircleEntryView()
+                    CircleEntryPreview()
                 case "home":
                     HomeViewPreview()
                 default:
@@ -157,6 +157,162 @@ struct PreviewQuestionCard: View {
         .background(Color(.systemBackground))
         .cornerRadius(16)
         .shadow(color: .black.opacity(0.05), radius: 10, y: 2)
+    }
+}
+
+// MARK: - 预览用的加入圈子界面
+struct CircleEntryPreview: View {
+    @State private var showCreateSheet = false
+    @State private var showJoinSheet = false
+
+    var body: some View {
+        VStack(spacing: 32) {
+            Spacer()
+
+            // 欢迎语
+            VStack(spacing: 12) {
+                Text("👋")
+                    .font(.system(size: 60))
+
+                Text("Hi, 小猫咪")
+                    .font(.title)
+                    .fontWeight(.bold)
+
+                Text("你还没有加入圈子\n创建一个或者加入好友的圈子吧")
+                    .font(.body)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            Spacer()
+
+            // 按钮区
+            VStack(spacing: 16) {
+                Button(action: { showCreateSheet = true }) {
+                    HStack {
+                        Image(systemName: "plus.circle.fill")
+                        Text("创建新圈子")
+                    }
+                    .font(.headline)
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 54)
+                    .background(Color.pink)
+                    .cornerRadius(27)
+                }
+
+                Button(action: { showJoinSheet = true }) {
+                    HStack {
+                        Image(systemName: "person.badge.plus")
+                        Text("加入好友的圈子")
+                    }
+                    .font(.headline)
+                    .foregroundColor(.pink)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 54)
+                    .background(Color.pink.opacity(0.1))
+                    .cornerRadius(27)
+                }
+            }
+            .padding(.horizontal, 24)
+
+            Spacer()
+                .frame(height: 40)
+        }
+        .sheet(isPresented: $showCreateSheet) {
+            CreateCirclePreviewSheet()
+        }
+        .sheet(isPresented: $showJoinSheet) {
+            JoinCirclePreviewSheet()
+        }
+    }
+}
+
+// 预览用的创建圈子弹窗
+struct CreateCirclePreviewSheet: View {
+    @Environment(\.dismiss) var dismiss
+    @State private var circleName = ""
+
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 24) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("给圈子起个名字")
+                        .font(.headline)
+
+                    TextField("比如：摸鱼小分队", text: $circleName)
+                        .textFieldStyle(RoundedBorderTextFieldStyle())
+                        .font(.body)
+                }
+                .padding(.top, 20)
+
+                Spacer()
+
+                Button(action: { dismiss() }) {
+                    Text("创建圈子")
+                }
+                .font(.headline)
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 54)
+                .background(circleName.isEmpty ? Color.gray : Color.pink)
+                .cornerRadius(27)
+                .disabled(circleName.isEmpty)
+            }
+            .padding()
+            .navigationTitle("创建圈子")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }
+                }
+            }
+        }
+    }
+}
+
+// 预览用的加入圈子弹窗
+struct JoinCirclePreviewSheet: View {
+    @Environment(\.dismiss) var dismiss
+    @State private var inviteCode = ""
+
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 24) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("输入邀请码")
+                        .font(.headline)
+
+                    TextField("6位邀请码", text: $inviteCode)
+                        .textFieldStyle(RoundedBorderTextFieldStyle())
+                        .font(.system(size: 24, weight: .medium, design: .monospaced))
+                        .multilineTextAlignment(.center)
+                        .textInputAutocapitalization(.characters)
+                }
+                .padding(.top, 20)
+
+                Spacer()
+
+                Button(action: { dismiss() }) {
+                    Text("加入圈子")
+                }
+                .font(.headline)
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 54)
+                .background(inviteCode.count == 6 ? Color.pink : Color.gray)
+                .cornerRadius(27)
+                .disabled(inviteCode.count != 6)
+            }
+            .padding()
+            .navigationTitle("加入圈子")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }
+                }
+            }
+        }
     }
 }
 
