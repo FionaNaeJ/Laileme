@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct HomeView: View {
-    @ObservedObject var authService = AuthService.shared
-    @StateObject private var viewModel = HomeViewModel()
+    var authService = AuthService.shared
+    @State private var viewModel = HomeViewModel()
 
     @State private var showSettings = false
 
@@ -63,7 +63,7 @@ struct HomeView: View {
 struct QuestionCard: View {
     let question: Question
     let members: [User]
-    @ObservedObject var viewModel: HomeViewModel
+    var viewModel: HomeViewModel
     let currentUserId: String
 
     var myAnswer: String? {

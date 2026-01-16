@@ -2,7 +2,7 @@ import SwiftUI
 import AuthenticationServices
 
 struct SignInView: View {
-    @ObservedObject var authService = AuthService.shared
+    var authService = AuthService.shared
     @State private var showError = false
     @State private var errorMessage = ""
 
@@ -55,10 +55,8 @@ struct SignInView: View {
                     do {
                         try await authService.signInWithApple(credential: credential)
                     } catch {
-                        await MainActor.run {
-                            errorMessage = error.localizedDescription
-                            showError = true
-                        }
+                        errorMessage = error.localizedDescription
+                        showError = true
                     }
                 }
             }

@@ -1,7 +1,7 @@
 import Foundation
 import CloudKit
 
-struct Circle: Identifiable, Codable {
+struct Circle: Identifiable, Codable, Sendable {
     let id: String
     var name: String
     var inviteCode: String

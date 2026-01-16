@@ -1,17 +1,19 @@
 import Foundation
 import AuthenticationServices
+import Observation
 
-class AuthService: NSObject, ObservableObject {
+@Observable
+@MainActor
+class AuthService {
     static let shared = AuthService()
 
-    @Published var currentUser: User?
-    @Published var isAuthenticated = false
-    @Published var isLoading = false
+    var currentUser: User?
+    var isAuthenticated = false
+    var isLoading = false
 
     private let userDefaultsKey = "currentUserId"
 
-    override init() {
-        super.init()
+    init() {
         checkExistingAuth()
     }
 
@@ -27,28 +29,28 @@ class AuthService: NSObject, ObservableObject {
     private func loadUser(userId: String) async {
         do {
             if let user = try await CloudKitService.shared.fetchUser(byAppleUserId: userId) {
-                await MainActor.run {
-                    self.currentUser = user
-                    self.isAuthenticated = true
-                }
+                self.currentUser = user
+                self.isAuthenticated = true
+                self.isLoading = false
+            } else {
+                self.isLoading = false
             }
         } catch {
             print("Failed to load user: \(error)")
+            self.isLoading = false
         }
     }
 
     func signInWithApple(credential: ASAuthorizationAppleIDCredential) async throws {
-        await MainActor.run { isLoading = true }
-        defer { Task { await MainActor.run { isLoading = false } } }
+        isLoading = true
 
         let appleUserId = credential.user
 
         // 检查用户是否已存在
         if let existingUser = try await CloudKitService.shared.fetchUser(byAppleUserId: appleUserId) {
-            await MainActor.run {
-                self.currentUser = existingUser
-                self.isAuthenticated = true
-            }
+            self.currentUser = existingUser
+            self.isAuthenticated = true
+            self.isLoading = false
             UserDefaults.standard.set(appleUserId, forKey: userDefaultsKey)
             return
         }
@@ -70,10 +72,9 @@ class AuthService: NSObject, ObservableObject {
 
         try await CloudKitService.shared.saveUser(newUser)
 
-        await MainActor.run {
-            self.currentUser = newUser
-            self.isAuthenticated = true
-        }
+        self.currentUser = newUser
+        self.isAuthenticated = true
+        self.isLoading = false
         UserDefaults.standard.set(appleUserId, forKey: userDefaultsKey)
     }
 
@@ -85,8 +86,6 @@ class AuthService: NSObject, ObservableObject {
 
     func updateUser(_ user: User) async throws {
         try await CloudKitService.shared.updateUser(user)
-        await MainActor.run {
-            self.currentUser = user
-        }
+        self.currentUser = user
     }
 }

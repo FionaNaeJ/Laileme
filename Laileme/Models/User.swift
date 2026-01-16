@@ -1,7 +1,7 @@
 import Foundation
 import CloudKit
 
-struct User: Identifiable, Codable {
+struct User: Identifiable, Codable, Sendable {
     let id: String
     var appleUserId: String
     var nickname: String

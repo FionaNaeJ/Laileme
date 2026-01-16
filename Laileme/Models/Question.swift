@@ -1,13 +1,13 @@
 import Foundation
 import CloudKit
 
-enum PushRule: String, Codable, CaseIterable {
+enum PushRule: String, Codable, CaseIterable, Sendable {
     case workday = "workday"   // 仅工作日
     case daily = "daily"       // 每天
     case custom = "custom"     // 自定义
 }
 
-struct Question: Identifiable, Codable {
+struct Question: Identifiable, Codable, Sendable {
     let id: String
     var circleId: String
     var text: String

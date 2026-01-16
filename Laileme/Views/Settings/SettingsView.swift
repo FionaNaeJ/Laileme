@@ -1,14 +1,14 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @ObservedObject var authService = AuthService.shared
+    var authService = AuthService.shared
     @Environment(\.dismiss) var dismiss
 
     @State private var showInviteCode = false
     @State private var showLeaveAlert = false
     @State private var showSignOutAlert = false
 
-    @StateObject private var circleViewModel = CircleViewModel()
+    @State private var circleViewModel = CircleViewModel()
 
     var body: some View {
         NavigationView {

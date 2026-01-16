@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct CircleEntryView: View {
-    @ObservedObject var authService = AuthService.shared
-    @StateObject private var viewModel = CircleViewModel()
+    var authService = AuthService.shared
+    @State private var viewModel = CircleViewModel()
 
     @State private var showCreateSheet = false
     @State private var showJoinSheet = false
@@ -72,8 +72,8 @@ struct CircleEntryView: View {
 
 // MARK: - 创建圈子 Sheet
 struct CreateCircleSheet: View {
-    @ObservedObject var viewModel: CircleViewModel
-    @ObservedObject var authService = AuthService.shared
+    var viewModel: CircleViewModel
+    var authService = AuthService.shared
     @Environment(\.dismiss) var dismiss
 
     @State private var circleName = ""
@@ -150,8 +150,8 @@ struct CreateCircleSheet: View {
 
 // MARK: - 加入圈子 Sheet
 struct JoinCircleSheet: View {
-    @ObservedObject var viewModel: CircleViewModel
-    @ObservedObject var authService = AuthService.shared
+    var viewModel: CircleViewModel
+    var authService = AuthService.shared
     @Environment(\.dismiss) var dismiss
 
     @State private var inviteCode = ""

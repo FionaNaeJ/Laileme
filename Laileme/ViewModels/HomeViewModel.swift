@@ -1,13 +1,15 @@
 import Foundation
+import Observation
 
+@Observable
 @MainActor
-class HomeViewModel: ObservableObject {
-    @Published var circle: Circle?
-    @Published var members: [User] = []
-    @Published var questions: [Question] = []
-    @Published var todayAnswers: [Answer] = []
-    @Published var isLoading = false
-    @Published var errorMessage: String?
+class HomeViewModel {
+    var circle: Circle?
+    var members: [User] = []
+    var questions: [Question] = []
+    var todayAnswers: [Answer] = []
+    var isLoading = false
+    var errorMessage: String?
 
     private let cloudKit = CloudKitService.shared
 

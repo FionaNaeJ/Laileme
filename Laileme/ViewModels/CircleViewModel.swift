@@ -1,11 +1,13 @@
 import Foundation
+import Observation
 
+@Observable
 @MainActor
-class CircleViewModel: ObservableObject {
-    @Published var circle: Circle?
-    @Published var members: [User] = []
-    @Published var isLoading = false
-    @Published var errorMessage: String?
+class CircleViewModel {
+    var circle: Circle?
+    var members: [User] = []
+    var isLoading = false
+    var errorMessage: String?
 
     private let cloudKit = CloudKitService.shared
 
@@ -70,7 +72,7 @@ class CircleViewModel: ObservableObject {
     }
 }
 
-enum CircleError: LocalizedError {
+enum CircleError: LocalizedError, Sendable {
     case invalidInviteCode
     case circleFull
 
